@@ -43,6 +43,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     VitePWA({
+      injectRegister: null,
       strategies: "injectManifest",
       srcDir: "src",
       filename: "sw.js",
