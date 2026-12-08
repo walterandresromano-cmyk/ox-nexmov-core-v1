@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { initSentry, initWebVitals } from "./lib/sentry.js";
+import { captureError, initSentry, initWebVitals } from "./lib/sentry.js";
 import App from "./app/App.jsx";
 import PreviewGate from "./components/PreviewGate.jsx";
 
@@ -13,6 +13,22 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     window.location.reload();
   });
+
+  if (import.meta.env.PROD) {
+    window.addEventListener("load", async () => {
+      try {
+        await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      } catch (error) {
+        // El renderizador de Google expone la API, pero rechaza el registro.
+        if (error?.message === "Rejected" && error.stack?.includes("wrsParams.serviceWorkers")) {
+          return;
+        }
+
+        console.warn("No se pudo registrar el service worker.", error);
+        captureError(error, { context: "service-worker-registration" });
+      }
+    }, { once: true });
+  }
 }
 
 import "./styles/tokens.css";
